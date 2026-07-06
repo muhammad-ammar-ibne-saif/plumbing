@@ -4,19 +4,17 @@ import { SITE, SERVICES, AREAS } from "@/data/site";
 import logoWhite from "@/assets/logo-white.png";
 
 export const Footer = () => (
-  <footer className="mt-24 bg-primary text-primary-foreground">
+  <footer className="bg-primary text-primary-foreground">
     <div className="container-tight grid gap-10 py-14 md:grid-cols-4">
       <div>
-        <div className="flex items-center gap-3 font-display text-lg font-bold">
-          <img src={logoWhite} alt="Emergency Plumbing Ltd" width={48} height={48} className="h-11 w-11 object-contain" />
-          Emergency Plumbing Ltd
-        </div>
+        <img src={logoWhite} alt="Emergency Plumbing Ltd" width={48} height={48} className="h-24 w-24 shrink-0 object-contain" />
         <p className="mt-4 text-sm text-primary-foreground/75">Trusted 24/7 emergency plumbers serving Cardiff, Rhondda and South Wales. Fast response, fully insured, transparent pricing.</p>
         <div className="mt-5 space-y-2 text-sm">
-          <a href={SITE.phoneHref} className="flex items-center gap-2 hover:text-accent"><Phone className="h-4 w-4" /> {SITE.phoneDisplay}</a>
-          <a href={`mailto:${SITE.email}`} className="flex items-center gap-2 hover:text-accent"><Mail className="h-4 w-4" /> {SITE.email}</a>
-          <div className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4" /> {SITE.address}</div>
-          <div className="flex items-center gap-2"><Clock className="h-4 w-4" /> 24/7 Emergency Callouts</div>
+          <a href={SITE.phoneHref} className="flex items-center gap-2 hover:text-accent"><Phone className="h-4 w-4 shrink-0" /> {SITE.phoneDisplay}</a>
+          <a href={`mailto:${SITE.email}`} className="flex items-center gap-2 hover:text-accent"><Mail className="h-4 w-4 shrink-0" /> {SITE.email}</a>
+          <div className="flex items-center gap-2"><Clock className="h-4 w-4 shrink-0" /> 24/7 Emergency Callouts</div>
+          <div className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0" /> {SITE.address}</div>
+          
         </div>
       </div>
       <div>
@@ -35,7 +33,7 @@ export const Footer = () => (
       </div>
       <div>
         <div className="font-semibold">Areas We Cover</div>
-        <ul className="mt-4 grid grid-cols-2 gap-2 text-sm text-primary-foreground/75">
+        <ul className="mt-4 grid grid-cols-1 gap-2 text-sm text-primary-foreground/75">
           {AREAS.map((a) => (<li key={a.name}><Link to="/areas" className="hover:text-accent">{a.name}</Link></li>))}
         </ul>
       </div>
