@@ -8,6 +8,14 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SERVICES, SITE } from "@/data/site";
+import emailjs from "@emailjs/browser";
+
+const URGENCY_LABELS: Record<string, string> = {
+  emergency: "🚨 Emergency — ASAP",
+  today: "Same day",
+  "this-week": "This week",
+  quote: "Just a quote",
+};
 
 const schema = z.object({
   name: z.string().trim().min(1, "Name required").max(80),
@@ -35,23 +43,23 @@ export const ContactForm = ({ defaultService }: { defaultService?: string }) => 
     setLoading(true);
     try {
       const serviceTitle = SERVICES.find((s) => s.slug === service)?.title || service;
-      const res = await fetch(SITE.formEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          _subject: `New plumbing lead — ${serviceTitle} (${data.urgency})`,
-          _template: "table",
-          _captcha: "false",
-          name: data.name,
+      const urgencyLabel = URGENCY_LABELS[data.urgency] || data.urgency;
+      await emailjs.send(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID,
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+        {
+          subject: `New Lead: ${serviceTitle} — ${urgencyLabel} (${data.name})`,
+          source: "Contact Page Form",
+          from_name: data.name,
           phone: data.phone,
-          email: data.email || "(not provided)",
+          email: data.email || "",
           location: data.location,
           service: serviceTitle,
-          urgency: data.urgency,
-          message: data.message || "(none)",
-        }),
-      });
-      if (!res.ok) throw new Error("send failed");
+          urgency_label: urgencyLabel,
+          message: data.message || "",
+        },
+        { publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY }
+      );
       nav("/thank-you");
     } catch {
       toast.error("Could not send. Please call us on " + SITE.phoneDisplay);

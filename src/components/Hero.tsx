@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import emailjs from "@emailjs/browser";
 
 const heroSchema = z.object({
   name: z.string().trim().min(1, "Name required").max(80),
@@ -30,21 +31,22 @@ const HeroForm = () => {
     setLoading(true);
     try {
       const serviceTitle = SERVICES.find((s) => s.slug === data.service)?.title || data.service;
-      const res = await fetch(SITE.formEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          _subject: `New plumbing lead — ${serviceTitle} (Hero form)`,
-          _template: "table",
-          _captcha: "false",
-          name: data.name,
+      await emailjs.send(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID,
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+        {
+          subject: `New Lead: ${serviceTitle} — Hero Form (${data.name})`,
+          source: "Homepage Hero Form",
+          from_name: data.name,
           phone: data.phone,
+          email: "",
           location: data.location,
           service: serviceTitle,
-          source: "Homepage hero",
-        }),
-      });
-      if (!res.ok) throw new Error("send failed");
+          urgency_label: "",
+          message: "",
+        },
+        { publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY }
+      );
       nav("/thank-you");
     } catch {
       toast.error("Could not send. Please call " + SITE.phoneDisplay);
