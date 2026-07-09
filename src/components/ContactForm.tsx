@@ -11,7 +11,7 @@ import { SERVICES, SITE } from "@/data/site";
 import emailjs from "@emailjs/browser";
 // added email js
 const URGENCY_LABELS: Record<string, string> = {
-  emergency: "🚨 Emergency — ASAP",
+  emergency: "Emergency - ASAP",
   today: "Same day",
   "this-week": "This week",
   quote: "Just a quote",
@@ -34,39 +34,90 @@ export const ContactForm = ({ defaultService }: { defaultService?: string }) => 
   const [urgency, setUrgency] = useState("");
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const raw = { ...Object.fromEntries(new FormData(form)), service, urgency } as Record<string, string>;
-    const result = schema.safeParse(raw);
-    if (!result.success) { toast.error(result.error.issues[0]?.message || "Please check the form"); return; }
-    const data = result.data;
-    setLoading(true);
-    try {
-      const serviceTitle = SERVICES.find((s) => s.slug === service)?.title || service;
-      const urgencyLabel = URGENCY_LABELS[data.urgency] || data.urgency;
-      await emailjs.send(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        {
-          subject: `New Lead: ${serviceTitle} — ${urgencyLabel} (${data.name})`,
-          source: "Contact Page Form",
-          from_name: data.name,
-          phone: data.phone,
-          email: data.email || "",
-          location: data.location,
-          service: serviceTitle,
-          urgency_label: urgencyLabel,
-          message: data.message || "",
-        },
-        { publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY }
-      );
-      nav("/thank-you");
-    } catch {
-      toast.error("Could not send. Please call us on " + SITE.phoneDisplay);
-    } finally {
-      setLoading(false);
+  e.preventDefault();
+
+  const form = e.currentTarget;
+
+  const raw = {
+    ...Object.fromEntries(new FormData(form)),
+    service,
+    urgency,
+  } as Record<string, string>;
+
+  const result = schema.safeParse(raw);
+
+  if (!result.success) {
+    toast.error(result.error.issues[0]?.message || "Please check the form");
+    return;
+  }
+
+  const data = result.data;
+
+  setLoading(true);
+
+  try {
+    const serviceTitle =
+      SERVICES.find((s) => s.slug === service)?.title || service;
+
+    const urgencyLabel =
+      URGENCY_LABELS[data.urgency] || data.urgency;
+
+    console.log("Sending EmailJS...");
+  
+    const response = await emailjs.send(
+      import.meta.env.VITE_EMAILJS_SERVICE_ID,
+      import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+      {
+        subject: `New Lead: ${serviceTitle} — ${urgencyLabel}`,
+
+        from_name: data.name,
+        email: data.email || "",
+        phone: data.phone,
+        location: data.location,
+        service: serviceTitle,
+        urgency_label: urgencyLabel,
+        message: data.message || "",
+        source: "Website Contact Form",
+      },
+      {
+        publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
+      }
+    );
+
+    console.log("EmailJS Success:", response);
+
+    toast.success("Your enquiry has been sent successfully!");
+
+    form.reset();
+    setService("");
+    setUrgency("");
+
+    nav("/thank-you");
+  } catch (error: any) {
+    console.error("========== EMAILJS ERROR ==========");
+    console.error(error);
+
+    if (error?.status) {
+      console.error("Status:", error.status);
     }
-  };
+
+    if (error?.text) {
+      console.error("Text:", error.text);
+    }
+
+    if (error?.message) {
+      console.error("Message:", error.message);
+    }
+
+    toast.error(
+      error?.text ||
+      error?.message ||
+      "Could not send email. Please try again or call us."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <form onSubmit={onSubmit} className="grid gap-4 rounded-2xl border border-border bg-background p-6 shadow-card md:p-8">

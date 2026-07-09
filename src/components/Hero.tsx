@@ -5,10 +5,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { SITE, SERVICES } from "@/data/site";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import emailjs from "@emailjs/browser";
+import ContactForm from "./ContactForm";
 
 const heroSchema = z.object({
   name: z.string().trim().min(1, "Name required").max(80),
@@ -17,71 +14,7 @@ const heroSchema = z.object({
   service: z.string().min(1, "Choose a service"),
 });
 
-const HeroForm = () => {
-  const nav = useNavigate();
-  const [loading, setLoading] = useState(false);
-  const [service, setService] = useState("");
-  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const raw = { ...Object.fromEntries(new FormData(form)), service } as Record<string, string>;
-    const result = heroSchema.safeParse(raw);
-    if (!result.success) { toast.error(result.error.issues[0]?.message || "Please check the form"); return; }
-    const data = result.data;
-    setLoading(true);
-    try {
-      const serviceTitle = SERVICES.find((s) => s.slug === data.service)?.title || data.service;
-      await emailjs.send(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        {
-          subject: `New Lead: ${serviceTitle} — Hero Form (${data.name})`,
-          source: "Homepage Hero Form",
-          from_name: data.name,
-          phone: data.phone,
-          email: "",
-          location: data.location,
-          service: serviceTitle,
-          urgency_label: "",
-          message: "",
-        },
-        { publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY }
-      );
-      nav("/thank-you");
-    } catch {
-      toast.error("Could not send. Please call " + SITE.phoneDisplay);
-    } finally { setLoading(false); }
-  };
-  return (
-    <form onSubmit={onSubmit} className="relative rounded-2xl bg-background p-5 text-primary shadow-elevated md:p-6">
-      <div className="mb-3">
-        <div className="inline-flex items-center gap-2 rounded-full bg-accent/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent">Get help now</div>
-        <h2 className="mt-2 font-display text-xl font-bold md:text-2xl">Request a plumber — we'll call you back fast</h2>
-      </div>
-      <div className="grid gap-3">
-        <div className="grid gap-1.5"><Label htmlFor="h-name">Your Name *</Label><Input id="h-name" name="name" required maxLength={80} placeholder="John Smith" /></div>
-        <div className="grid gap-1.5"><Label htmlFor="h-phone">Phone Number *</Label><Input id="h-phone" name="phone" required type="tel" maxLength={30} placeholder="07…" /></div>
-        <div className="grid gap-1.5"><Label htmlFor="h-loc">Location / Town *</Label><Input id="h-loc" name="location" required maxLength={120} placeholder="Cardiff, Rhondda…" /></div>
-        <div className="grid gap-1.5">
-          <Label>Service Needed *</Label>
-          <Select value={service} onValueChange={setService}>
-            <SelectTrigger><SelectValue placeholder="Choose a service" /></SelectTrigger>
-            <SelectContent>
-              {SERVICES.map((s) => (<SelectItem key={s.slug} value={s.slug}>{s.title}</SelectItem>))}
-              <SelectItem value="other">Other / Not sure</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <Button type="submit" size="lg" disabled={loading} className="mt-1 bg-accent text-accent-foreground hover:bg-accent-glow">
-          {loading ? "Sending…" : "Request a Plumber"}
-        </Button>
-        <a href={SITE.phoneHref} className="text-center text-sm font-semibold text-primary hover:text-accent">
-          Or call now: <span className="text-accent">{SITE.phoneDisplay}</span>
-        </a>
-      </div>
-    </form>
-  );
-};
+
 
 export const Hero = () => (
   <section className="relative overflow-hidden bg-hero-gradient text-primary-foreground">
@@ -125,11 +58,11 @@ export const Hero = () => (
         </div>
       </div>
       <div className="relative">
-        <div className="absolute -inset-4 rounded-[2rem] bg-accent/20 blur-3xl" aria-hidden />
-        <div className="relative">
-          <HeroForm />
-        </div>
-      </div>
+  <div className="absolute -inset-4 rounded-[2rem] bg-accent/20 blur-3xl" aria-hidden />
+  <div className="relative text-foreground">
+    <ContactForm/>
+  </div>
+</div>
     </div>
   </section>
 );
