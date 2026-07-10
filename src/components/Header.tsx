@@ -47,6 +47,7 @@ export const Header = () => {
           </button>
         </div>
       </div>
+      {/*  */}
       {open && (
         <div className="border-t border-border bg-background lg:hidden">
           <nav className="container-tight flex flex-col py-3">
